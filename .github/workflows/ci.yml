@@ -1,0 +1,32 @@
+# .github/workflows/ci.yml
+name: Backend CI Pipeline
+
+# 1. WHEN should this robot run?
+on:
+  push:
+    branches: ["main"] # Run every time someone pushes to the 'main' branch
+  pull_request:
+    branches: ["main"]
+
+# 2. WHAT should the robot do?
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest # The robot uses a temporary Linux computer
+
+    steps:
+      # Step A: Download our code from the repository
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step B: Install Node.js on the temporary computer
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22" # Matching the Node version you are using
+
+      # Step C: Go into the backend folder, install dependencies, and run the tests!
+      - name: Install Dependencies and Run Tests
+        working-directory: ./backend
+        run: |
+          npm install
+          npm run test
