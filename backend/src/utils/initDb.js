@@ -4,9 +4,17 @@ const pool = require('../config/db');
 const initializeDatabase = async () => {
     try {
         await pool.query(`
+
+            DROP TABLE IF EXISTS tasks, users CASCADE;
+
+
             CREATE TABLE IF NOT EXISTS users (
                 id SERIAL PRIMARY KEY,
-                name VARCHAR(100) NOT NULL
+                name VARCHAR(100) NOT NULL,
+                email VARCHAR(255) UNIQUE NOT NULL,
+                password VARCHAR(255) NOT NULL,
+                otp_code VARCHAR(6),
+                otp_expires_at TIMESTAMP
             );
 
             CREATE TABLE IF NOT EXISTS tasks (
@@ -16,10 +24,6 @@ const initializeDatabase = async () => {
                 user_id INTEGER REFERENCES users(id) ON DELETE CASCADE
             );
 
-            -- Insert a default user so our frontend has a user_id to link tasks to
-            INSERT INTO users (id, name) 
-            VALUES (1, 'Interview Candidate') 
-            ON CONFLICT (id) DO NOTHING;
         `);
         console.log("Database tables checked/created successfully!");
     } catch (error) {

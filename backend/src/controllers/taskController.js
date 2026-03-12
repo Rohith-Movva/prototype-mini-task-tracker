@@ -16,21 +16,20 @@ const getTasks = async (req, res) => {
     }
 };
 
-// Handler for creating a new task
+// backend/src/controllers/taskController.js (Snippet)
+
 const createTask = async (req, res) => {
     try {
-        // Extract the data the user sent in the request body
-        const { title, userId } = req.body;
+        const { title } = req.body; // We no longer trust the user to send their own ID!
+        
+        // Grab the ID securely from the decoded JWT token that the Bouncer attached
+        const userId = req.user.userId; 
 
-        // Basic validation
-        if (!title || !userId) {
-            // 400 means "Bad Request - You forgot to send required data"
-            return res.status(400).json({ message: "Title and userId are required" });
+        if (!title) {
+            return res.status(400).json({ message: "Title is required" });
         }
 
         const newTask = await taskRepository.createTask(title, userId);
-        
-        // 201 means "Created - Your resource was successfully made"
         res.status(201).json(newTask);
     } catch (error) {
         console.error("Error creating task:", error);
